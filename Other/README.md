@@ -13,7 +13,7 @@
 
 | Name | ID | Task |
 |:--|:--:|:--|
-| Adham | | At least two different starts, hmmlearn comparison (R4, R7) |
+| Adham |2401245777 | At least two different starts, hmmlearn comparison (R4, R7) |
 | Khamis | | Scaled forward and backward probabilities |
 | Hassan | 2401249627 | Dataset, discretization, choice of N, initial P, E, π (R1 to R3) |
 | Helal | | γ, ξ, update formulas for P, E, π |
