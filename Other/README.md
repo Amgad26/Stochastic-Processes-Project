@@ -17,5 +17,5 @@
 | Khamis | | Scaled forward and backward probabilities |
 | Hassan | 2401249627 | Dataset, discretization, choice of N, initial P, E, π (R1 to R3) |
 | Helal | | γ, ξ, update formulas for P, E, π |
-| Mazen | | Stopping criterion, log-likelihood plot (R5) |
+| Mazen | 2401247176 | Stopping criterion, log-likelihood plot (R5) |
 | Saied | 2401241646 | Decoding, interpreting the learned states (R6, R8) |
