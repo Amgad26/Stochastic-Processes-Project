@@ -6,7 +6,7 @@
 |:--|:--:|:--|
 | Amgad | 2401244553 | Download Berlin data, define states, build P, draw the diagram (R1, R2) |
 | Peter | | π·Pⁿ for n = 2, 3 and a large n, solve π = πP (R3, R4) |
-| Ehab | | Canonical form, N, B, t, interpretation (R5) |
+| Ehab | 2401249903 | Canonical form, N, B, t, interpretation (R5) |
 | Ramadan | | Figures, writing, tests, row-sum validation, final run of the script (report) |
 
 ## Project 2: Hidden Markov Model (Berlin weather data)
