@@ -25,12 +25,10 @@ CITIES = (("berlin" , 52.52 , 13.41),
           ("moscow",  55.7558, 37.6173),
           ("tokyo",  35.68, 139.69),
           ("cairo",  30.04, 31.24),
-          ("new york", 40.7128, 74.006),
           ("amsterdam", 52.374, 4.8897),
           ("budapest", 47.4979, 19.0402),
           ("Copenhagen", 55.6759, 12.5655))
 CHOICE = 1
-df = get_data(*CITIES[CHOICE])
 
 # ------------------------------------------------------------------------------------------------------------
 # Discretizing the data (making the states)
@@ -52,27 +50,26 @@ def make_states(row: pd.Series):
     return "Cloudy"
 
 
-df["sun_ratio"] = df["sunshine_duration"] / df["daylight_duration"]
-df["state"] = df.apply(make_states , axis = 1)
+if __name__ == "__main__":
+    df = get_data(*CITIES[CHOICE])
+    df["sun_ratio"] = df["sunshine_duration"] / df["daylight_duration"]
+    df["state"] = df.apply(make_states , axis = 1)
 
-# ------------------------------------------------------------------------------------------------------------
-# Discretizing the temperature column (for the hidden states)
+    # Discretizing the temperature column (for the hidden states)
 
-# I chose these thresholds based on the distribution of the temperature column
-LABELS = ["cold", "mild", "warm"]
+    # I chose these thresholds based on the distribution of the temperature column
+    LABELS = ["cold", "mild", "warm"]
 
-# the columns that contains the data and the name of the new col that'll be created
-COLUMN_NAMES = ["temperature_2m_mean", "temp_class"] 
+    # the columns that contains the data and the name of the new col that'll be created
+    COLUMN_NAMES = ["temperature_2m_mean", "temp_class"] 
 
-# binning the temperatures into three classes using quantiles
-df[COLUMN_NAMES[1]] = pd.qcut(df[COLUMN_NAMES[0]], q=3, labels=LABELS)
+    # binning the temperatures into three classes using quantiles
+    df[COLUMN_NAMES[1]] = pd.qcut(df[COLUMN_NAMES[0]], q=3, labels=LABELS)
 
-# ------------------------------------------------------------------------------------------------------------
-# Separating the data into 2 separate files (one containing the temperature data and the other containing the rest)
+    # Separating the data into 2 separate files (one containing the temperature data and the other containing the rest)
 
-df1 = df.drop(columns=COLUMN_NAMES)
-df2 = df[["time"] + COLUMN_NAMES]
+    df1 = df.drop(columns=COLUMN_NAMES)
+    df2 = df[["time"] + COLUMN_NAMES]
 
-df1.to_csv(f"Data/{CITIES[CHOICE][0]}_weather_data.csv" , index = False)
-df2.to_csv(f"Data/{CITIES[CHOICE][0]}_{COLUMN_NAMES[1].split('_')[0]}_data.csv" , index = False)
-
+    df1.to_csv(f"Data/{CITIES[CHOICE][0]}_weather_data.csv" , index = False)
+    df2.to_csv(f"Data/{CITIES[CHOICE][0]}_{COLUMN_NAMES[1].split('_')[0]}_data.csv" , index = False)

@@ -15,7 +15,7 @@
 |:--|:--:|:--|
 | Adham |2401245777 | At least two different starts, hmmlearn comparison (R4, R7) |
 | Khamis | | Scaled forward and backward probabilities |
-| Hassan | 2401249627 | Dataset, discretization, choice of N, initial P, E, π (R1 to R3) |
+| Hassan Yehia Hassan| 2401249627 | Dataset, discretization, choice of N, initial P, E, π (R1 to R3) |
 | Helal | 2401243616 | γ, ξ, update formulas for P, E, π |
 | Mazen | 2401247176 | Stopping criterion, log-likelihood plot (R5) |
 | Saied | 2401241646 | Decoding, interpreting the learned states (R6, R8) |
