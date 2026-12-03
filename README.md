@@ -14,7 +14,7 @@
 | Name | ID | Task |
 |:--|:--:|:--|
 | Adham |2401245777 | At least two different starts, hmmlearn comparison (R4, R7) |
-| Khamis | | Scaled forward and backward probabilities |
+| Khamis | 2401245194 | Scaled forward and backward probabilities |
 | Hassan Yehia Hassan| 2401249627 | Dataset, discretization, choice of N, initial P, E, π (R1 to R3) |
 | Helal | 2401243616 | γ, ξ, update formulas for P, E, π |
 | Mazen | 2401247176 | Stopping criterion, log-likelihood plot (R5) |
