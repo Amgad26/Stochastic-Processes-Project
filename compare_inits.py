@@ -18,7 +18,7 @@ except ImportError:
 pd.set_option("display.width", 250)
 pd.set_option("display.max_columns", None)
 
-N, M = 3, 3
+N, M = 4, 3
 LABELS = {"cold": 0, "mild": 1, "warm": 2}
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "Data", "berlin_temp_data.csv")
