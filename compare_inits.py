@@ -117,7 +117,7 @@ def plot_runs(ours):
     plt.title("Baum-Welch from different initializations")
     plt.legend()
     plt.tight_layout()
-    plt.savefig(os.path.join(BASE_DIR, "ll_curves.png"), dpi=150)
+    # plt.savefig(os.path.join(BASE_DIR, "Other/ll_curves.png"), dpi=150)
     plt.show()
 
 
