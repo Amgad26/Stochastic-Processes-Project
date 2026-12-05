@@ -11,7 +11,7 @@ def _prepare_hmm_params(obs_seq, P, E, PI):
     PI_arr = np.asarray(PI, dtype=float).ravel()
     return obs, P_arr, E_arr, PI_arr
 
-def forward_pass(obs_seq, P, E, PI):
+def forward_pass(obs_seq, P, E, PI, eps=1e-300):
     """Returns the scaled forward probabilities alpha_hat (T x N), the scaling factors s and log P(obs_seq)"""
     obs_seq, P, E, PI = _prepare_hmm_params(obs_seq, P, E, PI)
     obs_seq = np.asarray(obs_seq, dtype=int).ravel()
@@ -23,7 +23,7 @@ def forward_pass(obs_seq, P, E, PI):
     # start in each state and emit the first observation
     alpha_t = PI * E[:, obs_seq[0]]
     s[0] = np.sum(alpha_t)
-    alpha_hat[0] = alpha_t / (s[0] + 1e-300)
+    alpha_hat[0] = alpha_t / (s[0] + eps)
 
     for t in range(1, T):
         # come from any state yesterday, then emit today's observation
@@ -31,30 +31,30 @@ def forward_pass(obs_seq, P, E, PI):
 
         # normalizing each row so the values don't underflow to 0
         s[t] = np.sum(alpha_t)
-        alpha_hat[t] = alpha_t / (s[t] + 1e-300)
+        alpha_hat[t] = alpha_t / (s[t] + eps)
 
-    log_likelihood = float(np.sum(np.log(s + 1e-300)))
+    log_likelihood = float(np.sum(np.log(s + eps)))
     return alpha_hat, s, log_likelihood
 
 
 
-def backward_pass(obs_seq, P, E, s):
+def backward_pass(obs_seq, P, E, s, eps=1e-300):
     """Returns the scaled backward probabilities beta_hat (T x N), scaled with the same factors s as forward_pass"""
     obs_seq, P, E, _ = _prepare_hmm_params(obs_seq, P, E, np.ones(P.shape[0]))
     obs_seq = np.asarray(obs_seq, dtype=int).ravel()
     T, N = len(obs_seq), P.shape[0]
 
     beta_hat = np.zeros((T, N), dtype=float)
-    beta_hat[T - 1] = 1.0 / (s[T - 1] + 1e-300)
+    beta_hat[T - 1] = 1.0
 
     # going backwards: move to each state tomorrow and emit tomorrow's observation
     for t in range(T - 2, -1, -1):
         emit_next = E[:, obs_seq[t + 1]] * beta_hat[t + 1]
-        beta_hat[t] = np.dot(P, emit_next) / (s[t] + 1e-300)
+        beta_hat[t] = np.dot(P, emit_next) / (s[t] + eps)
     return beta_hat
 
 
-def e_step(obs_seq, P, E, PI):
+def e_step(obs_seq, P, E, PI, eps=1e-300):
     """Returns gamma[t, i] = P(state i on day t | obs_seq), xi[t, i, j] = P(state i on day t, state j on day t+1 | obs_seq)
     and log P(obs_seq)"""
     obs_seq, P, E, PI = _prepare_hmm_params(obs_seq, P, E, PI)
@@ -64,15 +64,17 @@ def e_step(obs_seq, P, E, PI):
     beta_hat = backward_pass(obs_seq, P, E, s)
 
     # beta_hat carries one extra factor 1 / s[t], which is multiplied back here
-    gamma = alpha_hat * beta_hat * s[:, None]
+    gamma = alpha_hat * beta_hat
+    gamma /= np.sum(gamma, axis=1, keepdims=True) + eps # to ensure each row sum = 1
 
     # xi for all days at once: alpha_hat[t, i] * P[i, j] * E[j, obs[t+1]] * beta_hat[t+1, j]
     tomorrow = E[:, obs_seq[1:]].T * beta_hat[1:]
-    xi = alpha_hat[:-1, :, None] * P * tomorrow[:, None, :]
+    xi = (alpha_hat[:-1, :, None] * P * tomorrow[:, None, :]) / (s[1:, None, None] + eps)
+    xi /= np.sum(xi, axis=(1, 2), keepdims=True) + eps
 
     return gamma, xi, log_likelihood
 
-def m_step(obs, gamma, xi, M):
+def m_step(obs, gamma, xi, M, eps=1e-300):
     obs = np.asarray(obs, dtype=int).ravel()
     gamma = np.asarray(gamma, dtype=float)
     xi = np.asarray(xi, dtype=float)
@@ -89,14 +91,16 @@ def m_step(obs, gamma, xi, M):
     # "Leaving i" is counted over days 0 .. T-2, because day T-1 has no next day.
     expected_moves = xi.sum(axis=0)                      # (N, N)  sum of xi over time
     expected_departures = gamma[:-1].sum(axis=0)         # (N,)    sum of gamma over days 0..T-2
-    P = expected_moves / expected_departures[:, None]
+    P = expected_moves / (expected_departures[:, None] + eps)
+    P_row_sums = np.sum(P, axis=1, keepdims=True)
+    P = np.where(P_row_sums > 0, P / P_row_sums, 1.0 / N)
 
     # New emission matrix:
     #   E[i, k] = (expected number of days in state i that showed symbol k) / (expected days in state i)
     E = np.zeros((N, M))
     for k in range(M):
         E[:, k] = gamma[obs == k].sum(axis=0)            # add up gamma only on days where symbol k appeared
-    E = E / gamma.sum(axis=0)[:, None]
+    E = E / (gamma.sum(axis=0)[:, None] + eps)
 
     return P, E, PI
 
@@ -112,7 +116,7 @@ def baum_welch(obs_seq, P, E, PI, max_iter=500, tol=1e-6):
         log_likelihoods.append(log_likelihood)
 
         # stopping criterion: the log-likelihood improved by less than tol
-        if len(log_likelihoods) > 1 and log_likelihoods[-1] - log_likelihoods[-2] < tol:
+        if len(log_likelihoods) > 1 and abs (log_likelihoods[-1] - log_likelihoods[-2]) < tol:
             break
 
         # re-estimating the parameters from the expected counts
